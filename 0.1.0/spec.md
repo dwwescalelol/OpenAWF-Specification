@@ -325,4 +325,4 @@ This version does not define execution. A runner that executes a 0.1.0 workflow 
 
 - A conformant validator implements section 6.
 - A conformant sealer implements section 7. Two conformant sealers MUST produce the same sha for the same document.
-- This version defines no runner conformance class.
+- Runner conformance is work in progress. A later draft of this version defines it.
