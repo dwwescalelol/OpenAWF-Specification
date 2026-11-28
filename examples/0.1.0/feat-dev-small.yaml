@@ -8,7 +8,7 @@ metadata:
 license: Apache-2.0
 version: 0.3.0
 external-version: 7c1e4b2a-9d3f-4e6a-b8c0-2f5d1a9e3b47
-sha: sha256-1a49a9a0c0c2b0b7a3e5f9d8c7b6a5f4e3d2c1b0f1e2d3c4b5a6978869504132
+sha: sha256-abaa0bb90e227396d78be062a737e6a4b2cd96cf2980566bef97b871dfb7fbd1
 
 start: worktree-setup
 orchestration:
@@ -29,7 +29,7 @@ orchestration:
 tasks:
   worktree-setup:
     version: 2.2.1
-    sha: sha256-d24bb1e8cc06bb3839ea944eeeea3dd32e96e1bb0011223344556677889900aa
+    sha: sha256-4207f150da965878d0fa6273dce20bc86a20de54cac3738dc35a2780be851520
     summary: Create an isolated git worktree for this task.
     input:
       type: object
@@ -46,7 +46,7 @@ tasks:
 
   setup-stack:
     version: 1.4.0
-    sha: sha256-e5f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0
+    sha: sha256-997dfbbefe636e55c494976805866b0a1a640308a3ad3e4b3f92921647aad177
     summary: Bring up a local stack scoped to this worktree.
     body: |
       # Setup Stack
@@ -58,7 +58,7 @@ tasks:
 
   create-diff:
     version: 3.0.1
-    sha: sha256-a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2
+    sha: sha256-34f88c52a41abdbfab4924cdd0a02b6ad08251e2baac49e4a01af1d93e4808fc
     summary: Implement the plan against the worktree as a committed diff.
     body: |
       # Create Diff
@@ -69,7 +69,7 @@ tasks:
 
   testing:
     version: 2.1.0
-    sha: sha256-b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3
+    sha: sha256-3e81d869c79d2a1148cef0dba8f2f9155df2a7ce09e46d03924bb71ab3a4150a
     summary: Run compile, unit, integration, and e2e checks on the diff.
     outcomes:
       pass:
@@ -92,7 +92,7 @@ tasks:
 
   agentic-review:
     version: 1.2.3
-    sha: sha256-c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4
+    sha: sha256-4adb2ca20aa9fcc74fccc9f460e119e254380c1b79c5202586e54add51e505e4
     summary: Review the passing diff for correctness and quality.
     model: [anthropic/claude-opus-5-5, anthropic/claude-sonnet-5]
     system: |
@@ -113,7 +113,7 @@ tasks:
 
   teardown-stack:
     version: 1.4.0
-    sha: sha256-d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5
+    sha: sha256-df55b6b985f45728bb4fbe16b36ef334859c95bd41b337ab6a9b3de7a3e235bf
     summary: Tear down the stack brought up for this worktree.
     body: |
       # Teardown Stack
@@ -123,7 +123,7 @@ tasks:
 
   remove-worktree:
     version: 2.0.0
-    sha: sha256-e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6
+    sha: sha256-3eb86c40d716f67fa889976ed348cfd604a59642b059790bbe027dcb80ae4e04
     summary: Remove the git worktree, leaving the branch intact.
     body: |
       # Remove Worktree
