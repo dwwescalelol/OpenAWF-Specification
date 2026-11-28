@@ -23,7 +23,7 @@ This document is normative. The JSON Schema in `schemas/` validates structure on
 
 ## 2. Documents
 
-A workflow document is a YAML or JSON object. YAML documents MUST be valid under the YAML 1.2 core schema. A tool MUST reject duplicate keys and MUST expand aliases before processing. A task document is a Markdown file with YAML frontmatter (section 4.2).
+A workflow document is a YAML or JSON object. YAML documents MUST be valid under the YAML 1.2 core schema. A tool MUST reject duplicate keys and MUST expand aliases before processing. A task document is a Markdown file with YAML frontmatter (section 4.2). `schemas/workflow.json` validates a workflow document.
 
 Every key this specification defines is lowercase. A key of more than one word joins its words with hyphens (kebab-case), such as `external-version`.
 
@@ -127,7 +127,7 @@ A task entry is an inline task or a reference (section 5).
 
 ### 4.2 Task documents
 
-A task document is a Markdown file. It opens with YAML frontmatter between `---` lines. The frontmatter holds every task field except `body`, plus `openawf` and any extension keys. The Markdown after the frontmatter is the body. The frontmatter MUST NOT contain `body`.
+A task document is a Markdown file. It opens with YAML frontmatter between `---` lines. The frontmatter holds every task field except `body`, plus `openawf` and any extension keys. The Markdown after the frontmatter is the body. The frontmatter MUST NOT contain `body`. `schemas/task.json` validates a task document, with its frontmatter and body as one object and the body under `body`.
 
 ### 4.3 Prompt parameters
 

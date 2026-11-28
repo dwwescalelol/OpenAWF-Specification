@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openawf.org/schemas/0.1.0/task.json",
+  "title": "OpenAWF task document",
+  "description": "Structural schema for an OpenAWF task document (section 4.2): its YAML frontmatter and Markdown body as one object, with the body under body. Non-normative: the specification prose is the source of truth. workflow.json uses $defs/inline for a task defined in a workflow's tasks.",
+  "$ref": "#/$defs/task",
+  "required": [
+    "openawf"
+  ],
+  "properties": {
+    "openawf": {
+      "description": "The OpenAWF version this document is written against.",
+      "type": "string",
+      "const": "0.1.0"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "inline": {
+      "description": "A task defined in place in a workflow's tasks.",
+      "$ref": "#/$defs/task",
+      "unevaluatedProperties": false
+    },
+    "task": {
+      "description": "The fields of a task. The document root and inline close it to unknown keys.",
+      "type": "object",
+      "required": [
+        "body"
+      ],
+      "not": {
+        "required": [
+          "outcomes",
+          "output"
+        ]
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "version": {
+          "description": "The task's version (identity). A human version string.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sha": {
+          "description": "Content hash of the task, algorithm-prefixed. null until sealed.",
+          "$ref": "#/$defs/sha"
+        },
+        "source": {
+          "description": "Where this task is fetched from (url, path, or registry id). Omitted when the task is authored in place.",
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "input": {
+          "description": "JSON Schema the incoming data must satisfy. Absent when the task takes no input.",
+          "type": "object"
+        },
+        "output": {
+          "description": "JSON Schema the result of a task without outcomes must satisfy. Absent when unconstrained or when the task has outcomes.",
+          "type": "object"
+        },
+        "model": {
+          "description": "Overrides the workflow model for this task.",
+          "$ref": "#/$defs/model"
+        },
+        "effort": {
+          "description": "Overrides the workflow effort for this task.",
+          "$ref": "#/$defs/effort"
+        },
+        "max-turns": {
+          "description": "The most turns one attempt at the task may take.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeout": {
+          "description": "The longest one attempt at the task may run, in milliseconds.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
+        "external-version": {
+          "$ref": "#/$defs/externalVersion"
+        },
+        "outcomes": {
+          "description": "The outcomes this task may report, keyed by name, each with the JSON Schema of the data it returns. Absent when the task does not branch.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1,
+            "not": {
+              "const": "task"
+            }
+          },
+          "additionalProperties": {
+            "type": "object",
+            "not": {
+              "properties": {
+                "properties": {
+                  "required": [
+                    "outcome"
+                  ]
+                }
+              },
+              "required": [
+                "properties"
+              ]
+            }
+          }
+        },
+        "uses": {
+          "description": "The servers in mcp the task calls, and qualified tool names from them.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "system": {
+          "description": "Standing instructions for the agent, in Markdown. May reference input fields as {{field}}.",
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "description": "The request for this step, in Markdown. May reference input fields as {{field}}.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "metadata": {
+      "description": "Free keys describing the document, such as tags, authors and icon. Not used by execution.",
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "icon": {
+          "type": "string"
+        }
+      }
+    },
+    "model": {
+      "description": "One model as provider/name, or a list of them to try in order.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/modelName"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/modelName"
+          }
+        }
+      ]
+    },
+    "effort": {
+      "description": "How much reasoning a model spends on a task.",
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "modelName": {
+      "description": "A model as provider/name, such as anthropic/claude-sonnet-5.",
+      "type": "string",
+      "pattern": "^[^/]+/.+$"
+    },
+    "license": {
+      "description": "An SPDX license identifier, such as Apache-2.0.",
+      "type": "string",
+      "minLength": 1
+    },
+    "externalVersion": {
+      "description": "A version identifier assigned by an external tool, such as an n8n versionId. Does not replace version or sha.",
+      "type": "string",
+      "minLength": 1
+    },
+    "sha": {
+      "description": "A content hash, algorithm-prefixed, or null until sealed.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(sha256|sha384|sha512)-.+"
+    }
+  }
+}
