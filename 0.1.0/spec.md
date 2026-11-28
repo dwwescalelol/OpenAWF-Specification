@@ -4,7 +4,7 @@ Status: draft. Breaking changes are expected before 1.0.
 
 The key words MUST, MUST NOT, SHOULD and MAY are to be read as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
 
-This document is normative. The JSON Schema in `schemas/0.1.0/` validates structure only. Where the two conflict, this document wins.
+This document is normative. The JSON Schema in `schemas/` validates structure only. Where the two conflict, this document wins.
 
 ## 1. Terms
 
@@ -23,7 +23,7 @@ This document is normative. The JSON Schema in `schemas/0.1.0/` validates struct
 
 ## 2. Documents
 
-A workflow document is a YAML or JSON object. YAML documents MUST be valid under the YAML 1.2 core schema. A tool MUST reject duplicate keys and MUST expand aliases before processing. A task document is a Markdown file with YAML frontmatter (section 4.2).
+A workflow document is a YAML or JSON object. YAML documents MUST be valid under the YAML 1.2 core schema. A tool MUST reject duplicate keys and MUST expand aliases before processing. A task document is a Markdown file with YAML frontmatter (section 4.2). `schemas/workflow.json` validates a workflow document.
 
 Every key this specification defines is lowercase. A key of more than one word joins its words with hyphens (kebab-case), such as `external-version`.
 
@@ -127,7 +127,7 @@ A task entry is an inline task or a reference (section 5).
 
 ### 4.2 Task documents
 
-A task document is a Markdown file. It opens with YAML frontmatter between `---` lines. The frontmatter holds every task field except `body`, plus `openawf` and any extension keys. The Markdown after the frontmatter is the body. The frontmatter MUST NOT contain `body`.
+A task document is a Markdown file. It opens with YAML frontmatter between `---` lines. The frontmatter holds every task field except `body`, plus `openawf` and any extension keys. The Markdown after the frontmatter is the body. The frontmatter MUST NOT contain `body`. `schemas/task.json` validates a task document, with its frontmatter and body as one object and the body under `body`.
 
 ### 4.3 Prompt parameters
 

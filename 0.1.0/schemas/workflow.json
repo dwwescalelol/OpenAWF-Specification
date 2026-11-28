@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openawf.org/schemas/0.1.0/schema.yaml",
-  "title": "OpenAWF Workflow",
+  "$id": "https://openawf.org/schemas/0.1.0/workflow.json",
+  "title": "OpenAWF workflow document",
   "description": "Structural schema for an OpenAWF workflow document. Non-normative: the specification prose is the source of truth. Some constraints (a start task that exists, edges that resolve to defined tasks, at least one terminal node) cannot be expressed here and are enforced by a conformant validator.",
   "type": "object",
   "required": [
@@ -30,20 +30,20 @@
     },
     "model": {
       "description": "The model every task runs on unless the task overrides it.",
-      "$ref": "#/$defs/model"
+      "$ref": "task.json#/$defs/model"
     },
     "effort": {
       "description": "The reasoning effort every task uses unless the task overrides it.",
-      "$ref": "#/$defs/effort"
+      "$ref": "task.json#/$defs/effort"
     },
     "metadata": {
-      "$ref": "#/$defs/metadata"
+      "$ref": "task.json#/$defs/metadata"
     },
     "license": {
-      "$ref": "#/$defs/license"
+      "$ref": "task.json#/$defs/license"
     },
     "external-version": {
-      "$ref": "#/$defs/externalVersion"
+      "$ref": "task.json#/$defs/externalVersion"
     },
     "start": {
       "description": "The name of the task the flow begins at.",
@@ -83,7 +83,7 @@
     },
     "sha": {
       "description": "Content hash of the workflow, algorithm-prefixed (e.g. sha256-...). null until sealed. Recomputed to verify the content is unchanged.",
-      "$ref": "#/$defs/sha"
+      "$ref": "task.json#/$defs/sha"
     },
     "source": {
       "description": "Where this workflow is fetched from (url, path, or registry id). Omitted when the workflow is authored in place rather than referenced.",
@@ -92,75 +92,6 @@
     }
   },
   "$defs": {
-    "metadata": {
-      "description": "Free keys describing the document, such as tags, authors and icon. Not used by execution.",
-      "type": "object",
-      "properties": {
-        "tags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "authors": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "icon": {
-          "type": "string"
-        }
-      }
-    },
-    "model": {
-      "description": "One model as provider/name, or a list of them to try in order.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/modelName"
-        },
-        {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/modelName"
-          }
-        }
-      ]
-    },
-    "effort": {
-      "description": "How much reasoning a model spends on a task.",
-      "type": "string",
-      "enum": [
-        "low",
-        "medium",
-        "high"
-      ]
-    },
-    "modelName": {
-      "description": "A model as provider/name, such as anthropic/claude-sonnet-5.",
-      "type": "string",
-      "pattern": "^[^/]+/.+$"
-    },
-    "license": {
-      "description": "An SPDX license identifier, such as Apache-2.0.",
-      "type": "string",
-      "minLength": 1
-    },
-    "externalVersion": {
-      "description": "A version identifier assigned by an external tool, such as an n8n versionId. Does not replace version or sha.",
-      "type": "string",
-      "minLength": 1
-    },
-    "sha": {
-      "description": "A content hash, algorithm-prefixed, or null until sealed.",
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^(sha256|sha384|sha512)-.+"
-    },
     "transition": {
       "description": "Where a task goes next. null ends the flow; an edge is an unconditional transition; an object mapping outcomes to edges is a branch. An edge is a task name, or an object naming the task with per-edge execution policy.",
       "oneOf": [
@@ -235,7 +166,7 @@
     "taskEntry": {
       "oneOf": [
         {
-          "$ref": "#/$defs/task"
+          "$ref": "task.json#/$defs/inline"
         },
         {
           "$ref": "#/$defs/ref"
@@ -251,122 +182,6 @@
       "additionalProperties": false,
       "properties": {
         "$ref": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
-    },
-    "task": {
-      "description": "An inline task definition.",
-      "type": "object",
-      "required": [
-        "body"
-      ],
-      "not": {
-        "required": [
-          "outcomes",
-          "output"
-        ]
-      },
-      "additionalProperties": false,
-      "patternProperties": {
-        "^x-": {}
-      },
-      "properties": {
-        "version": {
-          "description": "The task's version (identity). A human version string.",
-          "type": "string",
-          "minLength": 1
-        },
-        "sha": {
-          "description": "Content hash of the task, algorithm-prefixed. null until sealed.",
-          "$ref": "#/$defs/sha"
-        },
-        "source": {
-          "description": "Where this task is fetched from (url, path, or registry id). Omitted when the task is authored in place.",
-          "type": "string",
-          "minLength": 1
-        },
-        "summary": {
-          "type": "string"
-        },
-        "input": {
-          "description": "JSON Schema the incoming data must satisfy. Absent when the task takes no input.",
-          "type": "object"
-        },
-        "output": {
-          "description": "JSON Schema the result of a task without outcomes must satisfy. Absent when unconstrained or when the task has outcomes.",
-          "type": "object"
-        },
-        "model": {
-          "description": "Overrides the workflow model for this task.",
-          "$ref": "#/$defs/model"
-        },
-        "effort": {
-          "description": "Overrides the workflow effort for this task.",
-          "$ref": "#/$defs/effort"
-        },
-        "max-turns": {
-          "description": "The most turns one attempt at the task may take.",
-          "type": "integer",
-          "minimum": 1
-        },
-        "timeout": {
-          "description": "The longest one attempt at the task may run, in milliseconds.",
-          "type": "integer",
-          "minimum": 1
-        },
-        "metadata": {
-          "$ref": "#/$defs/metadata"
-        },
-        "license": {
-          "$ref": "#/$defs/license"
-        },
-        "external-version": {
-          "$ref": "#/$defs/externalVersion"
-        },
-        "outcomes": {
-          "description": "The outcomes this task may report, keyed by name, each with the JSON Schema of the data it returns. Absent when the task does not branch.",
-          "type": "object",
-          "minProperties": 1,
-          "propertyNames": {
-            "minLength": 1,
-            "not": {
-              "const": "task"
-            }
-          },
-          "additionalProperties": {
-            "type": "object",
-            "not": {
-              "properties": {
-                "properties": {
-                  "required": [
-                    "outcome"
-                  ]
-                }
-              },
-              "required": [
-                "properties"
-              ]
-            }
-          }
-        },
-        "uses": {
-          "description": "The servers in mcp the task calls, and qualified tool names from them.",
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "uniqueItems": true
-        },
-        "system": {
-          "description": "Standing instructions for the agent, in Markdown. May reference input fields as {{field}}.",
-          "type": "string",
-          "minLength": 1
-        },
-        "body": {
-          "description": "The request for this step, in Markdown. May reference input fields as {{field}}.",
           "type": "string",
           "minLength": 1
         }
