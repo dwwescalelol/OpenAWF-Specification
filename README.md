@@ -8,15 +8,25 @@ The standard defines an agentic workflow as a single, self-contained document, s
 
 OpenAWF documents are represented in YAML or JSON.
 
-## Documents per version
+## Releases
 
-Each version ships three files:
+Each release is one folder, named after its version:
+
+```
+0.1.0/
+  spec.md
+  schemas/
+  examples/
+    workflows/
+    tasks/
+```
 
 | File | Role | Authority |
 | --- | --- | --- |
-| `versions/<version>.md` | The specification, in prose. | Normative. Source of truth. |
-| `schemas/<version>/schema.yaml` | JSON Schema, hand-authored. | Structural validation only. |
-| `schemas/<version>/schema.json` | JSON Schema, generated from `schema.yaml`. | Structural validation only. |
+| `spec.md` | The specification, in prose. | Normative. Source of truth. |
+| `schemas/schema.yaml` | JSON Schema, hand-authored. | Structural validation only. |
+| `schemas/schema.json` | JSON Schema, generated from `schema.yaml`. | Structural validation only. |
+| `examples/` | Example documents. Workflow documents in `workflows/`, task documents in `tasks/`. | Illustrative. |
 
 The Markdown is the source of truth. The JSON Schema validates structure; it cannot express every constraint in the specification. Where the two conflict, the specification wins.
 

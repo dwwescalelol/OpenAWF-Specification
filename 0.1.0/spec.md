@@ -4,7 +4,7 @@ Status: draft. Breaking changes are expected before 1.0.
 
 The key words MUST, MUST NOT, SHOULD and MAY are to be read as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
 
-This document is normative. The JSON Schema in `schemas/0.1.0/` validates structure only. Where the two conflict, this document wins.
+This document is normative. The JSON Schema in `schemas/` validates structure only. Where the two conflict, this document wins.
 
 ## 1. Terms
 
