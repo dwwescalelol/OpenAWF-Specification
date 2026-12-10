@@ -173,6 +173,8 @@ A task's result is a JSON object. A task with outcomes reports exactly one of th
 
 The result, with its `outcome` member removed when present, is the input data of the task the transition leads to.
 
+The result schema of a transition is the schema of its outcome for a branch, and `output` for an edge. The result schema MUST list in its top-level `required` every property that the target task's `input` lists in its top-level `required`. When both schemas give such a property a `type` in their top-level `properties`, the types MUST be equal.
+
 An attempt fails when its result names no declared outcome, when it does not satisfy its schema, or when it reaches a limit (section 4.4). Reporting a declared outcome is not a failure. Each failed attempt counts against the `retries` of the edge into the task.
 
 A runner chooses how it obtains the result. It MAY append the outcomes and their schemas to the body as instructions, or use a structured-output feature of the agent.
@@ -259,6 +261,7 @@ A conformant validator runs three passes in order: structure against the JSON Sc
 - A branch has no edge for one of the task's outcomes.
 - A branch is given for a task with no outcomes.
 - An `output` with an `outcomes` member has another member, or an outcome's schema declares a property named `outcome`.
+- The result schema of a transition does not require a property that the target's `input` requires, or gives it a different `type` (section 4.5).
 - No task is terminal.
 - A task reachable from `start` has no path to a terminal task.
 - A server name in `uses` is not in `mcp`, a qualified tool name in `uses` has a server part not in `mcp`, or a qualified tool name names a tool that its server's `allow` leaves out or its `deny` lists.
