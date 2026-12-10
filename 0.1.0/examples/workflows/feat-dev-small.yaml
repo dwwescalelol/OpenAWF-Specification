@@ -71,17 +71,18 @@ tasks:
     version: 2.1.0
     sha: sha256-3e81d869c79d2a1148cef0dba8f2f9155df2a7ce09e46d03924bb71ab3a4150a
     summary: Run compile, unit, integration, and e2e checks on the diff.
-    outcomes:
-      pass:
-        type: object
-        properties:
-          diff: { type: string }
-        required: [diff]
-      fail:
-        type: object
-        properties:
-          errors: { type: array, items: { type: string } }
-        required: [errors]
+    output:
+      outcomes:
+        pass:
+          type: object
+          properties:
+            diff: { type: string }
+          required: [diff]
+        fail:
+          type: object
+          properties:
+            errors: { type: array, items: { type: string } }
+          required: [errors]
     body: |
       # Testing
 
@@ -98,12 +99,13 @@ tasks:
     system: |
       You are a senior reviewer. Judge the diff against the plan, not your
       own preferences. Never edit the diff yourself.
-    outcomes:
-      pass:
-        type: object
-        properties:
-          diff: { type: string }
-        required: [diff]
+    output:
+      outcomes:
+        pass:
+          type: object
+          properties:
+            diff: { type: string }
+          required: [diff]
     body: |
       # Agentic Review
 

@@ -67,11 +67,12 @@ tasks:
       Post release notes and close the ticket.
   ask-reporter:
     summary: Ask the reporter for the missing detail and wait.
-    outcomes:
-      answered:
-        type: object
-      stale:
-        type: object
+    output:
+      outcomes:
+        answered:
+          type: object
+        stale:
+          type: object
     uses:
       - linear
     body: |
@@ -90,11 +91,12 @@ tasks:
   code-review:
     summary: Review the diff for correctness and design.
     model: anthropic/claude-opus-5-5
-    outcomes:
-      approve:
-        type: object
-      changes:
-        type: object
+    output:
+      outcomes:
+        approve:
+          type: object
+        changes:
+          type: object
     uses:
       - github
     body: |
@@ -158,11 +160,12 @@ tasks:
       List the files to change and the order to change them in.
   reproduce:
     summary: Reproduce the bug against main.
-    outcomes:
-      ok:
-        type: object
-      cannot:
-        type: object
+    output:
+      outcomes:
+        ok:
+          type: object
+        cannot:
+          type: object
     uses:
       - sentry
       - github
@@ -182,11 +185,12 @@ tasks:
       Restore the previous image and post the reason to the team channel.
   security-scan:
     summary: Scan the diff for vulnerabilities and leaked secrets.
-    outcomes:
-      clean:
-        type: object
-      findings:
-        type: object
+    output:
+      outcomes:
+        clean:
+          type: object
+        findings:
+          type: object
     uses:
       - github
     body: |
@@ -195,22 +199,24 @@ tasks:
       Run static analysis and a secret scan over the diff.
   smoke-test:
     summary: Run smoke tests against staging.
-    outcomes:
-      pass:
-        type: object
-      fail:
-        type: object
+    output:
+      outcomes:
+        pass:
+          type: object
+        fail:
+          type: object
     body: |
       # Smoke test
       
       Hit the critical paths on staging.
   spec-review:
     summary: Review the spec against the ticket.
-    outcomes:
-      approve:
-        type: object
-      revise:
-        type: object
+    output:
+      outcomes:
+        approve:
+          type: object
+        revise:
+          type: object
     body: |
       # Spec review
       
@@ -218,11 +224,12 @@ tasks:
       with the gaps.
   test:
     summary: Run the full test suite.
-    outcomes:
-      pass:
-        type: object
-      fail:
-        type: object
+    output:
+      outcomes:
+        pass:
+          type: object
+        fail:
+          type: object
     uses:
       - github
     body: |
@@ -231,13 +238,14 @@ tasks:
       Run unit, integration and e2e tests. Emit `fail` with the failing output.
   triage:
     summary: Decide whether the ticket is a bug, a feature or a chore.
-    outcomes:
-      bug:
-        type: object
-      feature:
-        type: object
-      chore:
-        type: object
+    output:
+      outcomes:
+        bug:
+          type: object
+        feature:
+          type: object
+        chore:
+          type: object
     uses:
       - linear
     body: |
@@ -250,11 +258,12 @@ tasks:
       | `chore` | no behaviour changes |
   verify-prod:
     summary: Watch error rates after the rollout.
-    outcomes:
-      healthy:
-        type: object
-      degraded:
-        type: object
+    output:
+      outcomes:
+        healthy:
+          type: object
+        degraded:
+          type: object
     uses:
       - sentry
     body: |

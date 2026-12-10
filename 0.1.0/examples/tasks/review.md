@@ -4,25 +4,26 @@ version: 0.1.0
 sha: null
 summary: Judge the diff against the guidelines.
 effort: high
-outcomes:
-  pass:
-    type: object
-    properties:
-      summary: { type: string }
-    required: [summary]
-  changes:
-    type: object
-    properties:
-      unmet:
-        type: array
-        items:
-          type: object
-          properties:
-            guideline: { type: string }
-            file: { type: string }
-            reason: { type: string }
-          required: [guideline, file, reason]
-    required: [unmet]
+output:
+  outcomes:
+    pass:
+      type: object
+      properties:
+        summary: { type: string }
+      required: [summary]
+    changes:
+      type: object
+      properties:
+        unmet:
+          type: array
+          items:
+            type: object
+            properties:
+              guideline: { type: string }
+              file: { type: string }
+              reason: { type: string }
+            required: [guideline, file, reason]
+      required: [unmet]
 ---
 
 # Review

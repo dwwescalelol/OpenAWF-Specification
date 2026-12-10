@@ -28,26 +28,28 @@ tasks:
     body: Answer it.
   fix:
     model: anthropic/claude-opus-5-5
-    outcomes:
-      pass:
-        properties:
-          diff:
-            type: string
-        required:
-          - diff
-        type: object
-      fail:
-        type: object
+    output:
+      outcomes:
+        pass:
+          properties:
+            diff:
+              type: string
+          required:
+            - diff
+          type: object
+        fail:
+          type: object
     body: Fix it.
   intake:
     summary: Read the incident and decide what kind it is.
-    outcomes:
-      bug:
-        type: object
-      question:
-        type: object
-      noise:
-        type: object
+    output:
+      outcomes:
+        bug:
+          type: object
+        question:
+          type: object
+        noise:
+          type: object
     uses:
       - tracker
     body: |
@@ -66,11 +68,12 @@ tasks:
       - tracker
     body: Report it.
   reproduce:
-    outcomes:
-      ok:
-        type: object
-      flaky:
-        type: object
+    output:
+      outcomes:
+        ok:
+          type: object
+        flaky:
+          type: object
     body: Reproduce it.
 mcp:
   tracker:

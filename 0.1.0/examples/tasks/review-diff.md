@@ -2,17 +2,18 @@
 openawf: 0.1.0
 version: 1.2.3
 summary: Review a diff against its request.
-outcomes:
-  pass:
-    type: object
-    properties:
-      diff: { type: string }
-    required: [diff]
-  changes:
-    type: object
-    properties:
-      notes: { type: array, items: { type: string } }
-    required: [notes]
+output:
+  outcomes:
+    pass:
+      type: object
+      properties:
+        diff: { type: string }
+      required: [diff]
+    changes:
+      type: object
+      properties:
+        notes: { type: array, items: { type: string } }
+      required: [notes]
 ---
 # Review
 
