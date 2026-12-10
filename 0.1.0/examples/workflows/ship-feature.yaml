@@ -1,0 +1,311 @@
+openawf: 0.1.0
+name: ship-feature
+summary: Take an incoming ticket from triage to a verified production release.
+model: anthropic/claude-sonnet-5
+version: 1.1.0
+sha: sha256-66001009e547fe5fe7b02e22c22ce38b9c9bb77a349f454b2f4c116009cc75d0
+start: intake
+orchestration:
+  announce: null
+  ask-reporter:
+    answered: reproduce
+    stale: close-stale
+  close-stale: null
+  code-review:
+    approve: merge
+    changes:
+      task: implement
+      retries: 2
+      session: resume
+  deploy-prod: verify-prod
+  deploy-staging: smoke-test
+  implement: test
+  intake: triage
+  merge: deploy-staging
+  plan: implement
+  reproduce:
+    cannot: ask-reporter
+    ok: plan
+  rollback: implement
+  security-scan:
+    clean: code-review
+    findings:
+      task: implement
+      session: resume
+  smoke-test:
+    fail: rollback
+    pass: deploy-prod
+  spec-review:
+    approve: plan
+    revise:
+      task: write-spec
+      retries: 2
+      session: resume
+  test:
+    fail:
+      task: implement
+      retries: 3
+      session: resume
+    pass: security-scan
+  triage:
+    bug: reproduce
+    chore: plan
+    feature: write-spec
+  verify-prod:
+    degraded: rollback
+    healthy: announce
+  write-spec: spec-review
+tasks:
+  announce:
+    summary: Announce the release and close the ticket.
+    uses:
+      - slack
+      - linear
+    body: |
+      # Announce
+      
+      Post release notes and close the ticket.
+  ask-reporter:
+    summary: Ask the reporter for the missing detail and wait.
+    outcomes:
+      answered:
+        type: object
+      stale:
+        type: object
+    uses:
+      - linear
+    body: |
+      # Ask reporter
+      
+      Comment on the ticket with specific questions. Emit `stale` after seven
+      days without a reply.
+  close-stale:
+    summary: Close the ticket as unreproducible.
+    uses:
+      - linear
+    body: |
+      # Close stale
+      
+      Close the ticket with a note linking the unanswered questions.
+  code-review:
+    summary: Review the diff for correctness and design.
+    model: anthropic/claude-opus-5-5
+    outcomes:
+      approve:
+        type: object
+      changes:
+        type: object
+    uses:
+      - github
+    body: |
+      # Code review
+      
+      Review the diff as a senior engineer. Emit `changes` with inline comments.
+  deploy-prod:
+    summary: Deploy to production behind a canary.
+    uses:
+      - k8s
+    body: |
+      # Deploy prod
+      
+      Roll out to 5% of traffic, then to all of it.
+  deploy-staging:
+    summary: Deploy main to staging.
+    uses:
+      - k8s
+    body: |
+      # Deploy staging
+      
+      Roll out the new image to staging and wait for it to be ready.
+  implement:
+    summary: Make the change on a branch.
+    uses:
+      - github
+    body: |
+      # Implement
+      
+      Implement the plan. On a retry, fix only what the previous task reported.
+  intake:
+    summary: Pull the ticket and its linked context.
+    input:
+      properties:
+        ticket:
+          type: string
+      required:
+        - ticket
+      type: object
+    uses:
+      - linear
+    body: |
+      # Intake
+      
+      Fetch the ticket, its comments and any linked tickets. Return them as one
+      context bundle for triage.
+  merge:
+    summary: Squash-merge the pull request.
+    uses:
+      - github
+    body: |
+      # Merge
+      
+      Squash-merge once checks are green.
+  plan:
+    summary: Break the work into ordered steps.
+    model: anthropic/claude-opus-5-5
+    body: |
+      # Plan
+      
+      List the files to change and the order to change them in.
+  reproduce:
+    summary: Reproduce the bug against main.
+    outcomes:
+      ok:
+        type: object
+      cannot:
+        type: object
+    uses:
+      - sentry
+      - github
+    body: |
+      # Reproduce
+      
+      Write a failing test that shows the bug. Emit `cannot` when the report
+      lacks the detail to reproduce it.
+  rollback:
+    summary: Roll back the last deploy.
+    uses:
+      - k8s
+      - slack
+    body: |
+      # Rollback
+      
+      Restore the previous image and post the reason to the team channel.
+  security-scan:
+    summary: Scan the diff for vulnerabilities and leaked secrets.
+    outcomes:
+      clean:
+        type: object
+      findings:
+        type: object
+    uses:
+      - github
+    body: |
+      # Security scan
+      
+      Run static analysis and a secret scan over the diff.
+  smoke-test:
+    summary: Run smoke tests against staging.
+    outcomes:
+      pass:
+        type: object
+      fail:
+        type: object
+    body: |
+      # Smoke test
+      
+      Hit the critical paths on staging.
+  spec-review:
+    summary: Review the spec against the ticket.
+    outcomes:
+      approve:
+        type: object
+      revise:
+        type: object
+    body: |
+      # Spec review
+      
+      Check every acceptance criterion traces to the ticket. Emit `revise`
+      with the gaps.
+  test:
+    summary: Run the full test suite.
+    outcomes:
+      pass:
+        type: object
+      fail:
+        type: object
+    uses:
+      - github
+    body: |
+      # Test
+      
+      Run unit, integration and e2e tests. Emit `fail` with the failing output.
+  triage:
+    summary: Decide whether the ticket is a bug, a feature or a chore.
+    outcomes:
+      bug:
+        type: object
+      feature:
+        type: object
+      chore:
+        type: object
+    uses:
+      - linear
+    body: |
+      # Triage
+      
+      | outcome | when |
+      |---|---|
+      | `bug` | existing behaviour is wrong |
+      | `feature` | new behaviour is requested |
+      | `chore` | no behaviour changes |
+  verify-prod:
+    summary: Watch error rates after the rollout.
+    outcomes:
+      healthy:
+        type: object
+      degraded:
+        type: object
+    uses:
+      - sentry
+    body: |
+      # Verify prod
+      
+      Compare error rates for 30 minutes against the previous release.
+  write-spec:
+    summary: Draft a spec for the feature.
+    output:
+      properties:
+        spec:
+          type: string
+      required:
+        - spec
+      type: object
+    model: anthropic/claude-opus-5-5
+    body: |
+      # Write spec
+      
+      Describe the behaviour, the interface and the acceptance criteria.
+mcp:
+  github:
+    type: http
+    url: https://api.githubcopilot.com/mcp/
+    headers:
+      Authorization: Bearer ${GITHUB_TOKEN}
+    allow:
+      - create_pr
+      - merge_pr
+      - get_diff
+      - run_workflow
+  k8s:
+    type: stdio
+    command: kubectl-mcp
+    env:
+      KUBECONFIG: ${KUBECONFIG}
+  linear:
+    type: http
+    url: https://mcp.linear.app/mcp
+    allow:
+      - get_issue
+      - comment
+      - close_issue
+  sentry:
+    type: http
+    url: https://mcp.sentry.dev/mcp
+    allow:
+      - search_issues
+      - error_rate
+  slack:
+    type: http
+    url: https://slack.example.com/mcp
+    allow:
+      - post_message

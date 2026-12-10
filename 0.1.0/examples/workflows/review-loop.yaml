@@ -1,0 +1,31 @@
+openawf: 0.1.0
+name: review-loop
+summary: Write a change, review it, and revise until the review passes.
+model: anthropic/claude-sonnet-5
+version: 1.1.0
+sha: null
+
+start: write
+orchestration:
+  write: review
+  review:
+    pass: summarize
+    changes:
+      task: write
+      retries: 3
+      session: resume
+  summarize: null
+
+tasks:
+  write:
+    summary: Write the change, or revise it from review notes.
+    body: |
+      # Write
+
+      Implement the request. If review notes arrived as input, address each
+      one. Return the diff.
+  review:
+    $ref: tasks/review.md
+  summarize:
+    summary: Summarize the accepted change.
+    body: Summarize the change for the pull request description.
