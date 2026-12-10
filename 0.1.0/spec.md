@@ -113,7 +113,7 @@ Each entry of `tasks` is an inline task or a reference. An inline task has the t
 
 A reference is a task entry of the form `{ "$ref": <string> }`. It points at a task document. Its string is one of:
 
-- A path. A relative path resolves against the directory that holds the tool's store, or the workflow's own directory when there is no store.
+- A path. A relative path resolves against the workflow's own directory.
 - An id pinned to a version: `[<namespace>#]<id>@<version>`. This version does not define how a namespace resolves to a location. A tool that supports pinned ids defines its own resolution.
 
 Bundling replaces each reference with the task it points at and records the reference in the task's `source`. Orchestration keys and edges name tasks by their key in `tasks`, never by reference.
