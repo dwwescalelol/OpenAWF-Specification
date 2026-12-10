@@ -25,7 +25,7 @@ tasks:
       Implement the request. If review notes arrived as input, address each
       one. Return the diff.
   review:
-    $ref: tasks/review.md
+    $ref: .awf/_/task/review/draft.md
   summarize:
     summary: Summarize the accepted change.
     body: Summarize the change for the pull request description.
