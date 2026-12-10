@@ -3,7 +3,7 @@ name: triage-loop
 summary: Classify an incident, fix or escalate it, and report.
 model: anthropic/claude-sonnet-5
 version: 1.2.0
-sha: sha256-887c97e590f8add6dc70f0e2374208962ea22ee5a07ca2c17b0607613374b494
+sha: sha256-caa8c08ba15b2ed3b4b526efc56ddcbee686e30f2c1f32a3fb32923d476c12bd
 start: intake
 orchestration:
   answer: report

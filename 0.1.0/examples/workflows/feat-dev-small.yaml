@@ -8,7 +8,7 @@ metadata:
 license: Apache-2.0
 version: 0.3.0
 external-version: 7c1e4b2a-9d3f-4e6a-b8c0-2f5d1a9e3b47
-sha: sha256-abaa0bb90e227396d78be062a737e6a4b2cd96cf2980566bef97b871dfb7fbd1
+sha: sha256-cb5a357f609d97a8d566c75afe278786fc38dc2ec1eb01d2c8e02c431dfb85d2
 
 start: worktree-setup
 orchestration:
@@ -69,7 +69,7 @@ tasks:
 
   testing:
     version: 2.1.0
-    sha: sha256-3e81d869c79d2a1148cef0dba8f2f9155df2a7ce09e46d03924bb71ab3a4150a
+    sha: sha256-4f7bff65f227772c982817b88e05648f43a11552f6279f67a1ad23a301e4ef11
     summary: Run compile, unit, integration, and e2e checks on the diff.
     output:
       outcomes:
@@ -93,7 +93,7 @@ tasks:
 
   agentic-review:
     version: 1.2.3
-    sha: sha256-4adb2ca20aa9fcc74fccc9f460e119e254380c1b79c5202586e54add51e505e4
+    sha: sha256-bd199cc9d0cf07c756511d22fcad6fcad4bf0120f469248c56b74b5932e714fc
     summary: Review the passing diff for correctness and quality.
     model: [anthropic/claude-opus-5-5, anthropic/claude-sonnet-5]
     system: |

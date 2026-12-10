@@ -3,7 +3,7 @@ name: ship-feature
 summary: Take an incoming ticket from triage to a verified production release.
 model: anthropic/claude-sonnet-5
 version: 1.1.0
-sha: sha256-66001009e547fe5fe7b02e22c22ce38b9c9bb77a349f454b2f4c116009cc75d0
+sha: sha256-4cc7b65e2c5efff96f432702907b314aac273567b9140c87846ffd285ff35561
 start: intake
 orchestration:
   announce: null
