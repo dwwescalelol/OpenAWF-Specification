@@ -1,0 +1,81 @@
+openawf: 0.1.0
+name: triage-loop
+summary: Classify an incident, fix or escalate it, and report.
+model: anthropic/claude-sonnet-5
+version: 1.2.0
+sha: sha256-887c97e590f8add6dc70f0e2374208962ea22ee5a07ca2c17b0607613374b494
+start: intake
+orchestration:
+  answer: report
+  fix:
+    fail:
+      task: reproduce
+      session: resume
+    pass: report
+  intake:
+    bug: reproduce
+    noise: report
+    question: answer
+  orphan: report
+  report: null
+  reproduce:
+    flaky:
+      task: reproduce
+      retries: 3
+    ok: fix
+tasks:
+  answer:
+    body: Answer it.
+  fix:
+    model: anthropic/claude-opus-5-5
+    outcomes:
+      pass:
+        properties:
+          diff:
+            type: string
+        required:
+          - diff
+        type: object
+      fail:
+        type: object
+    body: Fix it.
+  intake:
+    summary: Read the incident and decide what kind it is.
+    outcomes:
+      bug:
+        type: object
+      question:
+        type: object
+      noise:
+        type: object
+    uses:
+      - tracker
+    body: |
+      # Intake
+      
+      | kind | meaning |
+      |---|---|
+      | bug | something broke |
+      | question | a user needs help |
+      
+      <script>alert(1)</script>
+  orphan:
+    body: Never runs.
+  report:
+    uses:
+      - tracker
+    body: Report it.
+  reproduce:
+    outcomes:
+      ok:
+        type: object
+      flaky:
+        type: object
+    body: Reproduce it.
+mcp:
+  tracker:
+    type: http
+    url: https://tracker.example.com/mcp
+    allow:
+      - create_issue
+      - comment

@@ -1,0 +1,26 @@
+openawf: 0.1.0
+name: broken
+summary: A workflow with errors for the validator to report.
+start: plan
+
+orchestration:
+  plan: build
+  build:
+    pass: deploy
+    fail: plan
+  test: plan
+
+tasks:
+  plan:
+    body: Plan the change.
+  build:
+    outcomes:
+      pass: { type: object }
+      fail: { type: object }
+    body: Build it.
+  test:
+    outcomes:
+      pass: { type: object }
+    body: Test it.
+  lint:
+    body: Lint it.
