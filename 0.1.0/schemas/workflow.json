@@ -76,6 +76,17 @@
         "$ref": "#/$defs/mcpServer"
       }
     },
+    "artifacts": {
+      "description": "Artifacts that tasks and tools may use, keyed by name, each with where its tag goes.",
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "version": {
       "description": "The workflow's version (identity). A human version string.",
       "type": "string",
@@ -280,14 +291,13 @@
           "minimum": 1
         },
         "artifacts": {
-          "description": "The artifacts calls to the server's tools create, keyed by name, each with where its tag goes.",
+          "description": "The artifacts calls to each tool create, keyed by tool name without the server prefix.",
           "type": "object",
           "propertyNames": {
             "minLength": 1
           },
           "additionalProperties": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "task.json#/$defs/artifactUses"
           }
         }
       },

@@ -19,7 +19,7 @@ This document is normative. The JSON Schema in `schemas/` validates structure on
 - **sha.** The content hash of a document, prefixed with its algorithm, such as `sha256-<hex>`.
 - **Runner.** A program that executes a workflow.
 - **Tool.** An operation an agent calls, provided by an MCP server.
-- **Artifact.** External state a task creates or changes through a tool, such as a commit, a pull request comment, a ticket or a file.
+- **Artifact.** External state a task creates or changes, such as a commit, a pull request comment, a ticket or a file.
 
 ## 2. Common rules
 
@@ -88,6 +88,7 @@ A workflow document is a YAML or JSON object. `schemas/workflow.json` validates 
 | `orchestration` | yes | object | Transitions, keyed by task name (section 3.3). |
 | `tasks` | yes | object | Tasks, keyed by name (section 3.4). |
 | `mcp` | no | object | MCP servers, keyed by name (section 5). |
+| `artifacts` | no | object of strings | Artifacts tasks and tools may use, each with where its tag goes (section 4.6). |
 
 ### 3.3 Orchestration
 
@@ -135,7 +136,7 @@ A task document is a Markdown file. It opens with YAML frontmatter between `---`
 | `summary` | no | One line on what the task does. |
 | `input` | no | A JSON Schema the data passed to the task MUST satisfy (section 4.5). |
 | `output` | no | The task's result: one JSON Schema, or the outcomes the task may report (section 4.5). |
-| `artifacts` | no | The artifacts the task's session creates, each with where its tag goes (section 4.6). |
+| `artifacts` | no | The artifacts the task's session creates, each with where its tag goes or `true` (section 4.6). |
 | `model` | no | Overrides the workflow's `model` (section 2.4). |
 | `effort` | no | Overrides the workflow's `effort` (section 2.5). |
 | `max-turns` | no | The most turns one attempt at the task may take (section 4.4). |
@@ -182,9 +183,15 @@ A runner chooses how it obtains the result. It MAY append the outcomes and their
 
 ### 4.6 Artifacts
 
-An artifact is external state a task creates or changes, such as a commit, a pull request comment or a ticket. A tag is the text that names the workflow and task that created an artifact. `artifacts` maps each artifact's name to its placement. A placement is Markdown that tells the agent where on the artifact to put the tag.
+An artifact is external state a task creates or changes, such as a commit, a pull request comment or a ticket. A tag is the text that names the workflow and task that created an artifact. A placement is Markdown that tells the agent where on the artifact to put the tag.
 
-A task's `artifacts` declares what its session creates. A server's `artifacts` declares what calls to its tools create. A task's artifacts are its own `artifacts` and the `artifacts` of every server its `uses` names, directly or through a qualified tool name. When a task and a server declare the same artifact name, the task's placement applies.
+A workflow's `artifacts` declares artifacts, mapping each name to its placement. A declaration creates nothing on its own. A task or a tool uses it.
+
+A task's `artifacts` declares what its session creates, through its tools or the runner's own operations. It maps each artifact's name to a placement, or to `true`. A placement declares the artifact for the task. `true` uses the workflow's artifact of that name, with the workflow's placement.
+
+A server's `artifacts` declares what calls to its tools create. It maps a tool name, without the server prefix, to an object of the same form as a task's `artifacts`.
+
+A task's artifacts are its own `artifacts` and the artifacts of every tool its `uses` grants. A server name in `uses` grants every tool the server allows. When two of these give the same artifact name, the task's placement applies over a tool's, and a tool's over the workflow's.
 
 A tag is four lines:
 
@@ -218,7 +225,7 @@ A runner MUST give the agent of a task with artifacts the task's tag and the pla
 | `allow` | no | list of strings, or `"*"` | The tools the workflow may call. `"*"`, the default, allows every tool the server offers. |
 | `deny` | no | list of strings | The tools the workflow MUST NOT call. Every other tool is allowed. |
 | `timeout` | no | integer | The longest one tool call may run, in milliseconds. |
-| `artifacts` | no | object of strings | The artifacts calls to the server's tools create, each with where its tag goes (section 4.6). |
+| `artifacts` | no | object | The artifacts calls to each tool create, keyed by tool name (section 4.6). |
 
 A server MUST NOT have both `allow` and `deny`. `allow` MUST NOT be an empty list. An entry in `allow` or `deny` is a tool name without the server prefix. A `stdio` server MUST have exactly one of `command` and `package`, and MUST NOT have `url`, `headers` or `oauth`. An `http` or `sse` server MUST have `url` and MUST NOT have `command`, `package`, `args` or `env`.
 
@@ -291,12 +298,15 @@ A conformant validator runs three passes in order: structure against the JSON Sc
 - A `stdio` server has neither or both of `command` and `package`, or an `http` or `sse` server has no `url`.
 - An `mcpb` package has no `file-sha256`, or a package `version` is `latest`.
 - A server carries a field its `type` does not take (section 5.1).
+- A task's or a server's `artifacts` maps a name to `true` and the workflow's `artifacts` has no such name.
+- A key of a server's `artifacts` names a tool that the server's `allow` leaves out or its `deny` lists.
 - A non-null `sha` does not match the document's content (section 7).
 - A reference does not resolve, or its target does not validate.
 
 ### 6.2 Warnings
 
 - A task is not reachable from `start`.
+- An artifact in the workflow's `artifacts` is used by no task or tool.
 
 A validator MAY offer a mode that treats warnings as errors.
 
