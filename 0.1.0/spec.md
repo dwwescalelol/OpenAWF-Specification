@@ -133,9 +133,8 @@ A task document is a Markdown file. It opens with YAML frontmatter between `---`
 | `body` | yes | The request for this step, in Markdown, written for any agent. |
 | `system` | no | Standing instructions for the agent, in Markdown. |
 | `summary` | no | One line on what the task does. |
-| `outcomes` | no | The outcomes the task may report, keyed by name, each with the JSON Schema of the data it returns (section 4.5). |
-| `input` | no | A JSON Schema the data passed to the task MUST satisfy. |
-| `output` | no | The JSON Schema of the data a task without `outcomes` returns (section 4.5). |
+| `input` | no | A JSON Schema the data passed to the task MUST satisfy (section 4.5). |
+| `output` | no | The task's result: one JSON Schema, or the outcomes the task may report (section 4.5). |
 | `model` | no | Overrides the workflow's `model` (section 2.4). |
 | `effort` | no | Overrides the workflow's `effort` (section 2.5). |
 | `max-turns` | no | The most turns one attempt at the task may take (section 4.4). |
@@ -168,7 +167,9 @@ A turn is one model response, with the tool calls it makes. `max-turns` is a pos
 
 ### 4.5 Results
 
-A task's result is a JSON object. A task with `outcomes` reports exactly one of them. Its result has a member `outcome` that names the outcome, and the rest of the result MUST satisfy that outcome's schema. The result of a task without `outcomes` MUST satisfy `output`. A task MUST NOT have both `outcomes` and `output`. An outcome's schema MUST NOT declare a property named `outcome`.
+`output` takes one of two forms. A JSON Schema declares a single result. An object with the one member `outcomes` declares the outcomes the task may report. `outcomes` maps each outcome name to the JSON Schema of the data that outcome returns. An `output` with an `outcomes` member MUST NOT have any other member. A task has outcomes when its `output` has the `outcomes` member. An absent `input` or `output` is the empty schema `{}`, which accepts any value.
+
+A task's result is a JSON object. A task with outcomes reports exactly one of them. Its result has a member `outcome` that names the outcome, and the rest of the result MUST satisfy that outcome's schema. The result of a task without outcomes MUST satisfy `output`. An outcome's schema MUST NOT declare a property named `outcome`.
 
 The result, with its `outcome` member removed when present, is the input data of the task the transition leads to.
 
@@ -253,11 +254,11 @@ A conformant validator runs three passes in order: structure against the JSON Sc
 - `start` does not name a task in `tasks`.
 - An edge names a task not in `tasks`.
 - A task has no orchestration key, or an orchestration key names no task.
-- A task with `outcomes` has a plain edge or `null` instead of a branch.
+- A task with outcomes has a plain edge or `null` instead of a branch.
 - A branch names an outcome the task does not declare.
 - A branch has no edge for one of the task's outcomes.
-- A branch is given for a task with no `outcomes`.
-- A task has both `outcomes` and `output`, or an outcome's schema declares a property named `outcome`.
+- A branch is given for a task with no outcomes.
+- An `output` with an `outcomes` member has another member, or an outcome's schema declares a property named `outcome`.
 - No task is terminal.
 - A task reachable from `start` has no path to a terminal task.
 - A server name in `uses` is not in `mcp`, a qualified tool name in `uses` has a server part not in `mcp`, or a qualified tool name names a tool that its server's `allow` leaves out or its `deny` lists.
@@ -293,7 +294,7 @@ To seal a workflow, a tool MUST:
 The sha is computed over a canonical form:
 
 1. Take the bundled document as a JSON value.
-2. Omit optional members this specification defines when they are null, empty strings, empty arrays or empty objects. Values inside `input`, `output` and the schemas in `outcomes` are JSON Schemas and are kept exactly as written. Values inside `metadata` and values of extension keys are kept exactly as written, including null and empty values. An empty `metadata` object is itself omitted.
+2. Omit optional members this specification defines when they are null, empty strings, empty arrays or empty objects. The values of `input` and `output` are kept exactly as written. Values inside `metadata` and values of extension keys are kept exactly as written, including null and empty values. An empty `metadata` object is itself omitted.
 3. Write an edge with no `retries`, no `session` and no extension keys as its task name string.
 4. Remove the top-level `sha` and `version`. The `sha` and `version` of inline tasks stay in the hashed content.
 5. Serialize with the JSON Canonicalization Scheme, RFC 8785.

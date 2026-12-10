@@ -27,12 +27,6 @@
       "required": [
         "body"
       ],
-      "not": {
-        "required": [
-          "outcomes",
-          "output"
-        ]
-      },
       "patternProperties": {
         "^x-": {}
       },
@@ -55,12 +49,56 @@
           "type": "string"
         },
         "input": {
-          "description": "JSON Schema the incoming data must satisfy. Absent when the task takes no input.",
+          "description": "JSON Schema the incoming data must satisfy. Absent when unconstrained.",
           "type": "object"
         },
         "output": {
-          "description": "JSON Schema the result of a task without outcomes must satisfy. Absent when unconstrained or when the task has outcomes.",
-          "type": "object"
+          "description": "The task's result: one JSON Schema the result must satisfy, or an object whose only member outcomes maps each outcome the task may report to the JSON Schema of the data it returns. Absent when unconstrained.",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "outcomes"
+              ],
+              "properties": {
+                "outcomes": {
+                  "description": "The outcomes the task may report, keyed by name, each with the JSON Schema of the data it returns.",
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "minLength": 1,
+                    "not": {
+                      "const": "task"
+                    }
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "not": {
+                      "properties": {
+                        "properties": {
+                          "required": [
+                            "outcome"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "properties"
+                      ]
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "not": {
+                "required": [
+                  "outcomes"
+                ]
+              }
+            }
+          ]
         },
         "model": {
           "description": "Overrides the workflow model for this task.",
@@ -88,32 +126,6 @@
         },
         "external-version": {
           "$ref": "#/$defs/externalVersion"
-        },
-        "outcomes": {
-          "description": "The outcomes this task may report, keyed by name, each with the JSON Schema of the data it returns. Absent when the task does not branch.",
-          "type": "object",
-          "minProperties": 1,
-          "propertyNames": {
-            "minLength": 1,
-            "not": {
-              "const": "task"
-            }
-          },
-          "additionalProperties": {
-            "type": "object",
-            "not": {
-              "properties": {
-                "properties": {
-                  "required": [
-                    "outcome"
-                  ]
-                }
-              },
-              "required": [
-                "properties"
-              ]
-            }
-          }
         },
         "uses": {
           "description": "The servers in mcp the task calls, and qualified tool names from them.",

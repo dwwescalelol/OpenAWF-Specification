@@ -14,13 +14,15 @@ tasks:
   plan:
     body: Plan the change.
   build:
-    outcomes:
-      pass: { type: object }
-      fail: { type: object }
+    output:
+      outcomes:
+        pass: { type: object }
+        fail: { type: object }
     body: Build it.
   test:
-    outcomes:
-      pass: { type: object }
+    output:
+      outcomes:
+        pass: { type: object }
     body: Test it.
   lint:
     body: Lint it.
