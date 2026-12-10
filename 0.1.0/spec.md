@@ -21,13 +21,55 @@ This document is normative. The JSON Schema in `schemas/` validates structure on
 - **Tool.** An operation an agent calls, provided by an MCP server.
 - **Artifact.** External state a task creates or changes through a tool, such as a commit, a pull request comment, a ticket or a file.
 
-## 2. Documents
+## 2. Common rules
 
-A workflow document is a YAML or JSON object. YAML documents MUST be valid under the YAML 1.2 core schema. A tool MUST reject duplicate keys and MUST expand aliases before processing. A task document is a Markdown file with YAML frontmatter (section 4.2). `schemas/workflow.json` validates a workflow document.
+These rules hold for every document kind.
+
+### 2.1 Keys
+
+YAML documents and YAML frontmatter MUST be valid under the YAML 1.2 core schema. A tool MUST reject duplicate keys and MUST expand aliases before processing.
 
 Every key this specification defines is lowercase. A key of more than one word joins its words with hyphens (kebab-case), such as `external-version`.
 
-### 2.1 Workflow fields
+A document MUST NOT contain fields this specification does not define, except extension keys (section 2.2).
+
+### 2.2 Extensions
+
+An extension key is a member whose name starts with `x-`, of the workflow object, a task, an edge object or a server object in `mcp`. The workflow object, a task, an edge object and a server object in `mcp` MAY carry extension keys. An extension key SHOULD name the runner that reads it, such as `x-claude`, and hold an object of that runner's settings.
+
+A runner MUST ignore extension keys it does not understand. A tool that bundles or seals a document MUST keep its extension keys. Extension keys are part of the hashed content (section 7.2).
+
+### 2.3 Metadata
+
+`metadata` is an object of free keys that describe a workflow or a task. Runners do not use it to execute. These keys have a defined meaning:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `tags` | list of strings | Labels for search and grouping. |
+| `authors` | list of strings | The people or organisations who wrote the document. |
+| `icon` | string | A URL or relative path to an image that represents the document. |
+
+Any other key is allowed. `metadata` is part of the hashed content (section 7.2).
+
+### 2.4 Models
+
+A model is written `provider/name`, such as `anthropic/claude-sonnet-5`. The provider is the text before the first `/`. The name is the rest and MAY contain `/`. A tool that converts a model MUST split it on the first `/` only.
+
+`model` is one model, or a non-empty list of distinct models. A list is an ordered fallback chain: a runner uses the first model in the list it can run.
+
+Endpoints, credentials and API settings belong to the runner and go in extension keys (section 2.2).
+
+### 2.5 Effort
+
+`effort` is how much reasoning a model spends on a task: `low`, `medium` or `high`. A task's `effort` overrides the workflow's. A runner maps each value to the nearest setting its provider offers. Provider-specific values, such as `minimal`, `xhigh` or `max`, go in extension keys (section 2.2).
+
+## 3. Workflow documents
+
+### 3.1 Format
+
+A workflow document is a YAML or JSON object. `schemas/workflow.json` validates it.
+
+### 3.2 Fields
 
 | Field | Required | Type | Meaning |
 | --- | --- | --- | --- |
@@ -43,43 +85,11 @@ Every key this specification defines is lowercase. A key of more than one word j
 | `external-version` | no | string | A version identifier assigned by an external tool, such as an n8n `versionId`. |
 | `source` | no | string | Where the workflow was fetched from. Omitted when it is authored in place. |
 | `start` | yes | string | The name of the task the flow begins at. |
-| `orchestration` | yes | object | Transitions, keyed by task name (section 3). |
-| `tasks` | yes | object | Tasks, keyed by name (section 4). |
-| `mcp` | no | object | MCP servers, keyed by name (section 6). |
+| `orchestration` | yes | object | Transitions, keyed by task name (section 3.3). |
+| `tasks` | yes | object | Tasks, keyed by name (section 3.4). |
+| `mcp` | no | object | MCP servers, keyed by name (section 5). |
 
-A document MUST NOT contain fields this specification does not define, except extension keys (section 2.2).
-
-### 2.2 Extensions
-
-An extension key is a member whose name starts with `x-`, of the workflow object, a task, an edge object or a server object in `mcp`. The workflow object, a task, an edge object and a server object in `mcp` MAY carry extension keys. An extension key SHOULD name the runner that reads it, such as `x-claude`, and hold an object of that runner's settings.
-
-A runner MUST ignore extension keys it does not understand. A tool that bundles or seals a document MUST keep its extension keys. Extension keys are part of the hashed content (section 8.2).
-
-### 2.3 Metadata
-
-`metadata` is an object of free keys that describe a workflow or a task. Runners do not use it to execute. These keys have a defined meaning:
-
-| Key | Type | Meaning |
-| --- | --- | --- |
-| `tags` | list of strings | Labels for search and grouping. |
-| `authors` | list of strings | The people or organisations who wrote the document. |
-| `icon` | string | A URL or relative path to an image that represents the document. |
-
-Any other key is allowed. `metadata` is part of the hashed content (section 8.2).
-
-### 2.4 Models
-
-A model is written `provider/name`, such as `anthropic/claude-sonnet-5`. The provider is the text before the first `/`. The name is the rest and MAY contain `/`. A tool that converts a model MUST split it on the first `/` only.
-
-`model` is one model, or a non-empty list of distinct models. A list is an ordered fallback chain: a runner uses the first model in the list it can run.
-
-Endpoints, credentials and API settings belong to the runner and go in extension keys (section 2.2).
-
-### 2.5 Effort
-
-`effort` is how much reasoning a model spends on a task: `low`, `medium` or `high`. A task's `effort` overrides the workflow's. A runner maps each value to the nearest setting its provider offers. Provider-specific values, such as `minimal`, `xhigh` or `max`, go in extension keys (section 2.2).
-
-## 3. Orchestration
+### 3.3 Orchestration
 
 Each key of `orchestration` names a task. Its value is the transition out of that task, in one of three forms:
 
@@ -97,11 +107,26 @@ An edge is a task name, or an object:
 
 A branch MUST NOT use `task` as an outcome name, because `task` marks an edge object.
 
-## 4. Tasks
+### 3.4 Tasks and references
 
-### 4.1 Task fields
+Each entry of `tasks` is an inline task or a reference. An inline task has the task fields (section 4.2) and no `openawf`.
 
-A task entry is an inline task or a reference (section 5).
+A reference is a task entry of the form `{ "$ref": <string> }`. It points at a task document. Its string is one of:
+
+- A path. A relative path resolves against the directory that holds the tool's store, or the workflow's own directory when there is no store.
+- An id pinned to a version: `[<namespace>#]<id>@<version>`. This version does not define how a namespace resolves to a location. A tool that supports pinned ids defines its own resolution.
+
+Bundling replaces each reference with the task it points at and records the reference in the task's `source`. Orchestration keys and edges name tasks by their key in `tasks`, never by reference.
+
+A sealed workflow MUST NOT contain references.
+
+## 4. Task documents
+
+### 4.1 Format
+
+A task document is a Markdown file. It opens with YAML frontmatter between `---` lines. The frontmatter holds every task field except `body`, plus `openawf` and any extension keys. The Markdown after the frontmatter is the body. The frontmatter MUST NOT contain `body`. `schemas/task.json` validates a task document, with its frontmatter and body as one object and the body under `body`.
+
+### 4.2 Fields
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -117,17 +142,13 @@ A task entry is an inline task or a reference (section 5).
 | `timeout` | no | The longest one attempt at the task may run, in milliseconds (section 4.4). |
 | `metadata` | no | Free keys describing the task (section 2.3). |
 | `license` | no | The task's license, as an SPDX license identifier such as `Apache-2.0`. |
-| `uses` | no | The servers in `mcp` the task calls, and qualified tool names from them (section 6.3). |
+| `uses` | no | The servers in `mcp` the task calls, and qualified tool names from them (section 5.3). |
 | `version` | no | The task's version, `major.minor.patch`. |
 | `sha` | no | The task's content hash. |
 | `external-version` | no | A version identifier assigned by an external tool. |
 | `source` | no | Where the task was fetched from. A bundled reference records itself here. |
 
 `system` holds the instructions that hold for the whole task, such as the agent's role and rules. `body` holds what the task asks the agent to do. A runner SHOULD pass `system` as the system prompt and `body` as the first user message. A tool that converts a task to a format with a single prompt field MUST write `body` alone when `system` is absent. When `system` is present, it MUST write `system` with trailing line breaks removed, then two line breaks, then `body`.
-
-### 4.2 Task documents
-
-A task document is a Markdown file. It opens with YAML frontmatter between `---` lines. The frontmatter holds every task field except `body`, plus `openawf` and any extension keys. The Markdown after the frontmatter is the body. The frontmatter MUST NOT contain `body`. `schemas/task.json` validates a task document, with its frontmatter and body as one object and the body under `body`.
 
 ### 4.3 Prompt parameters
 
@@ -143,7 +164,7 @@ The order of the fields as written in `input` is the order of the task's argumen
 
 ### 4.4 Limits
 
-A turn is one model response, with the tool calls it makes. `max-turns` is a positive integer that caps the turns of one attempt at the task. `timeout` is a positive integer that caps the time of one attempt, in milliseconds. An attempt that reaches a limit fails. Each attempt starts with fresh limits. A task's `timeout` is separate from a server's `timeout` (section 6.1), which caps one tool call.
+A turn is one model response, with the tool calls it makes. `max-turns` is a positive integer that caps the turns of one attempt at the task. `timeout` is a positive integer that caps the time of one attempt, in milliseconds. An attempt that reaches a limit fails. Each attempt starts with fresh limits. A task's `timeout` is separate from a server's `timeout` (section 5.1), which caps one tool call.
 
 ### 4.5 Results
 
@@ -155,33 +176,22 @@ An attempt fails when its result names no declared outcome, when it does not sat
 
 A runner chooses how it obtains the result. It MAY append the outcomes and their schemas to the body as instructions, or use a structured-output feature of the agent.
 
-## 5. References
-
-A task entry of the form `{ "$ref": <string> }` points at a task document. A reference is one of:
-
-- A path. A relative path resolves against the directory that holds the tool's store, or the workflow's own directory when there is no store.
-- An id pinned to a version: `[<namespace>#]<id>@<version>`. This version does not define how a namespace resolves to a location. A tool that supports pinned ids defines its own resolution.
-
-Bundling replaces each reference with the task it points at and records the reference in the task's `source`. Orchestration keys and edges name tasks by their key in `tasks`, never by reference.
-
-A sealed workflow MUST NOT contain references.
-
-## 6. MCP servers
+## 5. MCP servers
 
 `mcp` declares every MCP server the workflow's tasks call, keyed by server name. A server name MUST NOT contain `/`. A workflow lists every server its tasks call, so a reader sees what the workflow needs to run before running it.
 
-### 6.1 Server fields
+### 5.1 Server fields
 
 | Field | Required | Type | Meaning |
 | --- | --- | --- | --- |
 | `type` | yes | string | `stdio`, `http` or `sse`. `http` is Streamable HTTP. MCP has deprecated `sse` in favour of Streamable HTTP. |
 | `command` | for `stdio` without `package` | string | The executable that starts the server. |
-| `package` | for `stdio` without `command` | object | A published package that provides the server (section 6.6). |
+| `package` | for `stdio` without `command` | object | A published package that provides the server (section 5.6). |
 | `args` | no | list of strings | Arguments passed to the server. |
 | `env` | no | object of strings | Environment variables added to the runner's environment for the server process. They override variables of the same name. |
 | `url` | for `http` and `sse` | string | The server's endpoint. |
 | `headers` | no | object of strings | HTTP headers sent with every request. |
-| `oauth` | no | object | OAuth client settings (section 6.2). |
+| `oauth` | no | object | OAuth client settings (section 5.2). |
 | `allow` | no | list of strings, or `"*"` | The tools the workflow may call. `"*"`, the default, allows every tool the server offers. |
 | `deny` | no | list of strings | The tools the workflow MUST NOT call. Every other tool is allowed. |
 | `timeout` | no | integer | The longest one tool call may run, in milliseconds. |
@@ -190,7 +200,7 @@ A server MUST NOT have both `allow` and `deny`. `allow` MUST NOT be an empty lis
 
 A runner MUST NOT let a task call a tool that `allow` leaves out or `deny` lists.
 
-### 6.2 OAuth
+### 5.2 OAuth
 
 `oauth` configures the OAuth client a runner uses to authorize against an `http` or `sse` server. The runner performs the OAuth authorization and stores the tokens.
 
@@ -203,7 +213,7 @@ A runner MUST NOT let a task call a tool that `allow` leaves out or `deny` lists
 
 `client-id` MAY be omitted when the authorization server supports dynamic client registration.
 
-### 6.3 Qualified tool names
+### 5.3 Qualified tool names
 
 A tool is written `<server>/<tool>`, such as `github/get_pull_request`. The server is the text before the first `/`. The tool is the rest.
 
@@ -211,17 +221,17 @@ A task's `uses` lists server names and qualified tool names. A server name grant
 
 A runner's own operations, such as its shell or file editor, are not tools in the sense of section 1, and `uses` does not govern them. These operations and the runner's permission modes belong to the runner. A task that needs them names them in an extension key (section 2.2). A task that needs the same operation on every runner gets it as a tool from an MCP server in `uses`.
 
-### 6.4 Credentials
+### 5.4 Credentials
 
 A string in `args`, `env` or `headers` MAY contain a placeholder `${NAME}` for an environment variable of the runner, where `NAME` matches `[A-Za-z_][A-Za-z0-9_]*`. The runner MUST replace each placeholder with the variable's value before it starts or connects to the server. A runner that has no value for a placeholder's variable MUST NOT start or connect to the server and MUST report the variable's name.
 
 A document MUST NOT contain a credential's value. Tokens and keys reach a server only through placeholders.
 
-### 6.5 Runner settings
+### 5.5 Runner settings
 
 The working directory, startup and reconnect behaviour, tool loading, header-generating commands and on/off switches belong to the runner. They go in extension keys on the server object (section 2.2). Tool-contract pinning is not defined in this version.
 
-### 6.6 Packages
+### 5.6 Packages
 
 `package` names a published package that provides a `stdio` server. Its fields follow a `packages` entry of the MCP Registry's `server.json`, with four of the registry's types. The runner installs the package and starts its server. `args` holds the arguments passed to the server. Arguments for the runtime that starts it, such as `docker` mount flags, go in extension keys (section 2.2).
 
@@ -234,11 +244,11 @@ The working directory, startup and reconnect behaviour, tool loading, header-gen
 
 `version` MUST be an exact version and MUST NOT be a range or `latest`. `identifier` never carries the version. For `oci`, the image reference is `identifier`, then `:`, then `version`.
 
-## 7. Validation
+## 6. Validation
 
 A conformant validator runs three passes in order: structure against the JSON Schema, then the graph, then the hash. It MUST report every error below and MUST NOT accept a document with an error.
 
-### 7.1 Errors
+### 6.1 Errors
 
 - `start` does not name a task in `tasks`.
 - An edge names a task not in `tasks`.
@@ -255,30 +265,30 @@ A conformant validator runs three passes in order: structure against the JSON Sc
 - A server has both `allow` and `deny`.
 - A `stdio` server has neither or both of `command` and `package`, or an `http` or `sse` server has no `url`.
 - An `mcpb` package has no `file-sha256`, or a package `version` is `latest`.
-- A server carries a field its `type` does not take (section 6.1).
-- A non-null `sha` does not match the document's content (section 8).
+- A server carries a field its `type` does not take (section 5.1).
+- A non-null `sha` does not match the document's content (section 7).
 - A reference does not resolve, or its target does not validate.
 
-### 7.2 Warnings
+### 6.2 Warnings
 
 - A task is not reachable from `start`.
 
 A validator MAY offer a mode that treats warnings as errors.
 
-## 8. Sealing
+## 7. Sealing
 
 Sealing fixes a document's content and gives it an identity.
 
-### 8.1 Procedure
+### 7.1 Procedure
 
 To seal a workflow, a tool MUST:
 
 1. Require a `version`.
 2. Require every referenced task to be sealed.
-3. Bundle the document (section 5).
-4. Compute the sha (section 8.2) and write it to `sha`.
+3. Bundle the document (section 3.4).
+4. Compute the sha (section 7.2) and write it to `sha`.
 
-### 8.2 Hash
+### 7.2 Hash
 
 The sha is computed over a canonical form:
 
@@ -295,24 +305,24 @@ A task document hashes the same way, with its frontmatter and body as one object
 
 Validators MUST accept `sha256-`, `sha384-` and `sha512-` prefixes and MUST recompute the hash with the named algorithm.
 
-### 8.3 Identity
+### 7.3 Identity
 
 The version is a label and is excluded from the hash. `external-version` records an identifier from another tool. It does not replace `version` or `sha`, and it is part of the hashed content. Two versions with identical content share a sha. A document with `sha: null` has no identity.
 
-## 9. Versioning
+## 8. Versioning
 
 Versions are `major.minor.patch`. A workflow pins each referenced task to an exact version. There are no version ranges. A sealed version never changes. A change is a new draft sealed at a newer version.
 
-## 10. Execution
+## 9. Execution
 
-This version does not define execution. A runner that executes a 0.1.0 workflow SHOULD start at `start`, follow transitions as section 3 defines, and stop after a terminal task. The following are not yet specified and are planned for a later version:
+This version does not define execution. A runner that executes a 0.1.0 workflow SHOULD start at `start`, follow transitions as section 3.3 defines, and stop after a terminal task. The following are not yet specified and are planned for a later version:
 
 - When a runner moves to the next model in a fallback list.
 - How tools from `uses` are bound to the agent.
 - How a runner stamps artifacts with the workflow's identity.
 
-## 11. Conformance
+## 10. Conformance
 
-- A conformant validator implements section 7.
-- A conformant sealer implements section 8. Two conformant sealers MUST produce the same sha for the same document.
-- This version defines no runner conformance class.
+- A conformant validator implements section 6.
+- A conformant sealer implements section 7. Two conformant sealers MUST produce the same sha for the same document.
+- Runner conformance is work in progress. A later draft of this version defines it.
