@@ -135,6 +135,7 @@ A task document is a Markdown file. It opens with YAML frontmatter between `---`
 | `summary` | no | One line on what the task does. |
 | `input` | no | A JSON Schema the data passed to the task MUST satisfy (section 4.5). |
 | `output` | no | The task's result: one JSON Schema, or the outcomes the task may report (section 4.5). |
+| `artifacts` | no | The artifacts the task's session creates, each with where its tag goes (section 4.6). |
 | `model` | no | Overrides the workflow's `model` (section 2.4). |
 | `effort` | no | Overrides the workflow's `effort` (section 2.5). |
 | `max-turns` | no | The most turns one attempt at the task may take (section 4.4). |
@@ -179,6 +180,25 @@ An attempt fails when its result names no declared outcome, when it does not sat
 
 A runner chooses how it obtains the result. It MAY append the outcomes and their schemas to the body as instructions, or use a structured-output feature of the agent.
 
+### 4.6 Artifacts
+
+An artifact is external state a task creates or changes, such as a commit, a pull request comment or a ticket. A tag is the text that names the workflow and task that created an artifact. `artifacts` maps each artifact's name to its placement. A placement is Markdown that tells the agent where on the artifact to put the tag.
+
+A task's `artifacts` declares what its session creates. A server's `artifacts` declares what calls to its tools create. A task's artifacts are its own `artifacts` and the `artifacts` of every server its `uses` names, directly or through a qualified tool name. When a task and a server declare the same artifact name, the task's placement applies.
+
+A tag is four lines:
+
+```
+Awf-Workflow: <workflow>@<version>
+Awf-Workflow-Sha: <sha>
+Awf-Task: <task>
+Awf-Run: <run>
+```
+
+`<workflow>` is the workflow's `name`. `<version>` is its `version`. `<sha>` is its `sha`. `<task>` is the task's key in `tasks`. `<run>` is an identifier the runner assigns to one execution of the workflow. Each line is a valid git trailer.
+
+A runner MUST give the agent of a task with artifacts the task's tag and the placement of each of its artifacts. It MAY append them to the body as instructions.
+
 ## 5. MCP servers
 
 `mcp` declares every MCP server the workflow's tasks call, keyed by server name. A server name MUST NOT contain `/`. A workflow lists every server its tasks call, so a reader sees what the workflow needs to run before running it.
@@ -198,6 +218,7 @@ A runner chooses how it obtains the result. It MAY append the outcomes and their
 | `allow` | no | list of strings, or `"*"` | The tools the workflow may call. `"*"`, the default, allows every tool the server offers. |
 | `deny` | no | list of strings | The tools the workflow MUST NOT call. Every other tool is allowed. |
 | `timeout` | no | integer | The longest one tool call may run, in milliseconds. |
+| `artifacts` | no | object of strings | The artifacts calls to the server's tools create, each with where its tag goes (section 4.6). |
 
 A server MUST NOT have both `allow` and `deny`. `allow` MUST NOT be an empty list. An entry in `allow` or `deny` is a tool name without the server prefix. A `stdio` server MUST have exactly one of `command` and `package`, and MUST NOT have `url`, `headers` or `oauth`. An `http` or `sse` server MUST have `url` and MUST NOT have `command`, `package`, `args` or `env`.
 
@@ -323,7 +344,6 @@ This version does not define execution. A runner that executes a 0.1.0 workflow 
 
 - When a runner moves to the next model in a fallback list.
 - How tools from `uses` are bound to the agent.
-- How a runner stamps artifacts with the workflow's identity.
 
 ## 10. Conformance
 

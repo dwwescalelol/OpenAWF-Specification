@@ -87,6 +87,8 @@ tasks:
   comment:
     summary: Request changes with the review notes.
     uses: [github/create_pull_request_review]
+    artifacts:
+      review: Put the tag after the list of unmet guidelines.
     body: |
       # Comment
 
@@ -101,6 +103,8 @@ mcp:
       Authorization: "Bearer ${GITHUB_TOKEN}"
     allow: [get_pull_request, get_pull_request_diff, create_pull_request_review]
     timeout: 60000
+    artifacts:
+      review: End the review body with the tag.
 
   files:
     type: stdio

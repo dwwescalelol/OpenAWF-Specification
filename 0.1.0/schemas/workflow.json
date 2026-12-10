@@ -278,6 +278,17 @@
           "description": "The longest one tool call may run, in milliseconds.",
           "type": "integer",
           "minimum": 1
+        },
+        "artifacts": {
+          "description": "The artifacts calls to the server's tools create, keyed by name, each with where its tag goes.",
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "not": {
