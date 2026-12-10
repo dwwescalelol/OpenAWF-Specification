@@ -76,6 +76,17 @@
         "$ref": "#/$defs/mcpServer"
       }
     },
+    "artifacts": {
+      "description": "Artifacts that tasks and tools may use, keyed by name, each with where its tag goes.",
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "version": {
       "description": "The workflow's version (identity). A human version string.",
       "type": "string",
@@ -278,6 +289,16 @@
           "description": "The longest one tool call may run, in milliseconds.",
           "type": "integer",
           "minimum": 1
+        },
+        "artifacts": {
+          "description": "The artifacts calls to each tool create, keyed by tool name without the server prefix.",
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "$ref": "task.json#/$defs/artifactUses"
+          }
         }
       },
       "not": {

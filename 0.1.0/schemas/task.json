@@ -100,6 +100,10 @@
             }
           ]
         },
+        "artifacts": {
+          "description": "The artifacts the task's session creates, keyed by name, each with where its tag goes, or true to use the workflow's artifact of that name.",
+          "$ref": "#/$defs/artifactUses"
+        },
         "model": {
           "description": "Overrides the workflow model for this task.",
           "$ref": "#/$defs/model"
@@ -216,6 +220,24 @@
         "null"
       ],
       "pattern": "^(sha256|sha384|sha512)-.+"
+    },
+    "artifactUses": {
+      "description": "Artifacts keyed by name. Each maps to its placement, Markdown on where its tag goes, or to true to use the workflow's artifact of that name.",
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "const": true
+          }
+        ]
+      }
     }
   }
 }

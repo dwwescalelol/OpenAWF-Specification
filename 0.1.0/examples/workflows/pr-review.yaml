@@ -28,70 +28,135 @@ tasks:
           type: string
           description: The URL of the pull request to review.
       required: [pull-request]
+      additionalProperties: false
     output:
       type: object
       properties:
-        diff: { type: string }
-        guidelines: { type: string }
-      required: [diff, guidelines]
+        pull-request:
+          type: string
+          description: The URL of the pull request under review.
+        diff:
+          type: string
+          description: The pull request's unified diff.
+        guidelines:
+          type: string
+          description: The contents of REVIEW.md.
+      required: [pull-request, diff, guidelines]
+      additionalProperties: false
     body: |
       # Gather
 
       Read the pull request {{pull-request}} and its diff. Read REVIEW.md at the repository
-      root. Return the diff and the guidelines.
+      root. Return the pull request URL, the diff and the guidelines.
 
   review:
     summary: Judge the diff against the guidelines.
     input:
       type: object
       properties:
-        diff: { type: string }
-        guidelines: { type: string }
-      required: [diff, guidelines]
+        pull-request:
+          type: string
+          description: The URL of the pull request under review.
+        diff:
+          type: string
+          description: The pull request's unified diff.
+        guidelines:
+          type: string
+          description: The contents of REVIEW.md.
+      required: [pull-request, diff, guidelines]
+      additionalProperties: false
     output:
       outcomes:
         pass:
           type: object
           properties:
-            summary: { type: string }
-          required: [summary]
+            pull-request:
+              type: string
+              description: The URL of the pull request under review.
+            summary:
+              type: string
+              description: One line on what was checked.
+          required: [pull-request, summary]
+          additionalProperties: false
         changes:
           type: object
           properties:
+            pull-request:
+              type: string
+              description: The URL of the pull request under review.
             unmet:
               type: array
+              description: Each guideline the diff does not meet.
               items:
                 type: object
                 properties:
-                  guideline: { type: string }
-                  file: { type: string }
-                  reason: { type: string }
+                  guideline:
+                    type: string
+                    description: The guideline, as written in REVIEW.md.
+                  file:
+                    type: string
+                    description: The file and lines involved.
+                  reason:
+                    type: string
+                    description: Why the change does not meet the guideline.
                 required: [guideline, file, reason]
-          required: [unmet]
+                additionalProperties: false
+          required: [pull-request, unmet]
+          additionalProperties: false
     effort: high
     body: |
       # Review
 
       Check the diff against each guideline. Emit `pass` when every guideline
       is met. Otherwise emit `changes` and return the unmet guidelines with
-      the lines involved.
+      the lines involved. Return {{pull-request}} unchanged with either outcome.
 
   approve:
     summary: Approve the pull request.
     uses: [github/create_pull_request_review]
+    input:
+      type: object
+      properties:
+        pull-request:
+          type: string
+          description: The URL of the pull request to approve.
+        summary:
+          type: string
+          description: One line on what was checked.
+      required: [pull-request, summary]
+      additionalProperties: false
     body: |
       # Approve
 
-      Approve the pull request with a one-line summary of what was checked.
+      Approve {{pull-request}} with the summary: {{summary}}
 
   comment:
     summary: Request changes with the review notes.
     uses: [github/create_pull_request_review]
+    input:
+      type: object
+      properties:
+        pull-request:
+          type: string
+          description: The URL of the pull request to review.
+        unmet:
+          type: array
+          description: Each guideline the diff does not meet.
+          items:
+            type: object
+            properties:
+              guideline: { type: string }
+              file: { type: string }
+              reason: { type: string }
+            required: [guideline, file, reason]
+            additionalProperties: false
+      required: [pull-request, unmet]
+      additionalProperties: false
     body: |
       # Comment
 
-      Submit a review that requests changes. List each unmet guideline with
-      the lines involved.
+      Submit a review on {{pull-request}} that requests changes. List each
+      unmet guideline in {{unmet}} with the lines involved.
 
 mcp:
   github:
@@ -101,6 +166,9 @@ mcp:
       Authorization: "Bearer ${GITHUB_TOKEN}"
     allow: [get_pull_request, get_pull_request_diff, create_pull_request_review]
     timeout: 60000
+    artifacts:
+      create_pull_request_review:
+        review: true
 
   files:
     type: stdio
@@ -110,3 +178,6 @@ mcp:
       version: 2.0.0
     args: ["${REPO_DIR}"]
     allow: [read_file, list_directory]
+
+artifacts:
+  review: End the review body with the tag.
