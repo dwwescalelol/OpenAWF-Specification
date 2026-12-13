@@ -23,7 +23,7 @@ A runner owns the run. It walks the workflow, starts and ends each attempt, chec
 
 A harness owns the agent of one attempt. It does not choose the next task and does not check a result against the document.
 
-Where `spec.md` requires a runner to act on an agent or its tools, such as exposing tools or obtaining a result, the runner meets the requirement through its harness.
+Where `spec.md` requires a runner to act on an agent, its tools or their servers, such as exposing tools, obtaining a result or performing OAuth authorization (spec section 5.2), the runner meets the requirement through its harness.
 
 ## 3. Preflight
 
@@ -98,8 +98,8 @@ A runner builds the agent's prompt from the task and gives it to the harness:
 
 1. Replace the prompt parameters of `system` and `body` (spec section 4.3).
 2. Pass `system` as the system prompt and `body` as the first user message.
-3. Give the agent the task's input data.
-4. Give the agent the task's artifact instructions (section 10).
+3. Give the harness the task's input data.
+4. Give the harness the task's artifact instructions (section 10).
 5. Give the harness the task's outcomes, or its `output` when it has none (section 9).
 
 A harness MAY add its own instructions to the prompt, such as how to report a result.
@@ -112,7 +112,7 @@ The runner MUST check each result itself against the task's outcomes or `output`
 
 ## 10. Artifacts
 
-For a task with artifacts (spec section 4.6), a runner MUST give the agent the task's tag and the placement of each of its artifacts as instructions in the prompt. The tag carries the run id.
+For a task with artifacts (spec section 4.6), a runner MUST give the harness the task's tag and the placement of each of its artifacts as instructions in the prompt. The tag carries the run id.
 
 The agent writes the tag. A runner does not verify that an artifact carries it.
 
@@ -158,7 +158,7 @@ A harness serves one or more providers. A conformant harness meets every require
 
 For each attempt, the runner gives the harness:
 
-- The model and the task's `effort` (section 3.1).
+- The model (section 3.1) and the task's `effort` (spec section 2.5).
 - The system prompt and the first user message (section 8).
 - The task's outcomes and their schemas, or its `output` when it has none (section 9).
 - The servers and tools the task is granted (section 7).
