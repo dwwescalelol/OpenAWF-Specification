@@ -30,7 +30,7 @@ Each release is one folder, named after its version:
 | File | Role | Authority |
 | --- | --- | --- |
 | `spec.md` | The specification, in prose. | Normative. Source of truth. |
-| `runner.md` | What a conformant runner does when it executes a workflow. | Normative. |
+| `runner.md` | What a conformant runner does when it executes a workflow, and what a conformant harness does when it runs an attempt. | Normative. |
 | `schemas/workflow.json`, `schemas/task.json` | JSON Schema for each document kind. | Structural validation only. |
 | `examples/` | Example documents. Workflow documents in `workflows/`, task documents in `tasks/`. | Illustrative. |
 
